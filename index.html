@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>주차의 신</title>
+<meta name="description" content="퇴근길 아파트 지하주차장, 남은 한 칸에 기둥도 옆 차도 안 긁고 한 번에! 모바일 주차 게임">
+<meta name="theme-color" content="#1d2128">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="주차의 신">
+<meta property="og:title" content="주차의 신 🚗">
+<meta property="og:description" content="퇴근길 지하주차장, 남은 한 칸에 한 번에 쏙! 지하 몇 층까지 내려갈 수 있을까요?">
+<meta property="og:url" content="https://myolong.github.io/parking/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <aside id="pcLeft" class="pcside">
+    <div class="pcbox">
+      <h3>키보드 조작</h3>
+      <div class="keys">
+        <div><kbd>←</kbd> <kbd>→</kbd> 핸들</div>
+        <div><kbd>↑</kbd> 전진 · <kbd>↓</kbd> 후진</div>
+        <div>이중주차 차는 <b>마우스로 끌어서</b> 밀어요</div>
+      </div>
+    </div>
+    <div class="pcbox">
+      <h3>주차 성공 조건</h3>
+      <div class="sub">차 전체가 초록 칸 선 안에 들어가고, 칸과 나란히 선 채로 1초 멈추면 '딸깍!'</div>
+    </div>
+  </aside>
+
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="ctrl">
+      <div id="wheelBox">
+        <div id="wheel">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="#2b2f36" stroke-width="10"/>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="#4a505a" stroke-width="4"/>
+            <rect x="46" y="6" width="8" height="10" rx="2" fill="#ffcf3a"/>
+            <path d="M8 52 L36 56 L50 70 L64 56 L92 52" fill="none" stroke="#2b2f36" stroke-width="9" stroke-linejoin="round"/>
+            <circle cx="50" cy="56" r="12" fill="#3a3f48" stroke="#2b2f36" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="clabel">좌우로 밀어서 핸들</div>
+      </div>
+      <div id="pedals">
+        <button id="btnFwd" class="pedal fwd">▲ 전진</button>
+        <button id="btnRev" class="pedal rev">▼ 후진</button>
+      </div>
+    </div>
+
+    <!-- 첫 화면 -->
+    <div id="title" class="overlay show">
+      <div class="panel">
+        <div class="logo">🅿️</div>
+        <h1>주차의 신</h1>
+        <p class="sub">퇴근길 지하주차장, 남은 한 칸에 한 번에 쏙!</p>
+        <div class="pick">
+          <div class="picklabel">내 차 색</div>
+          <div id="colors" class="colors"></div>
+        </div>
+        <div id="best" class="info"></div>
+        <button id="btnStart" class="big">주차하러 가기</button>
+        <button id="btnHow" class="ghost">조작 방법</button>
+        <button id="btnRank0" class="ghost hide">전체 순위</button>
+      </div>
+    </div>
+
+    <!-- 조작 방법 -->
+    <div id="how" class="overlay">
+      <div class="panel left">
+        <h2>조작 방법</h2>
+        <ol>
+          <li>왼쪽 <b>핸들</b>을 손가락으로 좌우로 밀면 바퀴가 꺾여요. 손을 떼면 천천히 가운데로 돌아와요.</li>
+          <li>오른쪽 <b>전진·후진</b> 버튼을 누르고 있는 동안만 차가 움직여요. 손을 떼면 바로 멈춰요.</li>
+          <li>차 전체가 <span class="zone">초록 칸</span> 선 안에 들어가고, 칸과 나란히 선 채로 <b>1초 멈추면</b> 주차 성공!</li>
+          <li>기둥·벽·다른 차에 닿으면 <b>보험료</b>가 올라요. 5번 긁으면 끝이에요.</li>
+          <li>시작 시간은 45초, 한 칸 성공할 때마다 <b>+15초</b>. 지하 몇 층까지 내려갈 수 있을까요?</li>
+        </ol>
+        <p class="small">칸 정중앙에 반듯하게 넣으면 '한 번에 쏙' +50점, 후진으로 넣으면 +30점.</p>
+        <button class="big" data-close="how">알겠어요</button>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div id="result" class="overlay">
+      <div class="panel">
+        <div id="resWhy" class="why"></div>
+        <div class="tlabel">오늘의 주차 실력</div>
+        <h2 id="resTitle" class="rtitle"></h2>
+        <div id="resDesc" class="sub"></div>
+        <table id="resTable"></table>
+        <div id="resNew" class="newrec"></div>
+        <button id="btnCont" class="big gold">보험 처리하고 이어서 하기</button>
+        <button id="btnAgain" class="big">다시 주차하기</button>
+        <button id="btnCard" class="ghost">결과 카드 저장·공유</button>
+        <button id="btnRank" class="ghost hide">전체 순위에 올리기</button>
+        <button id="btnHome" class="ghost">처음 화면</button>
+      </div>
+    </div>
+
+    <!-- 결과 카드 -->
+    <div id="cardBox" class="overlay">
+      <div class="panel">
+        <canvas id="cardCv" class="cardimg"></canvas>
+        <button id="btnCardShare" class="big">공유하기</button>
+        <button id="btnCardSave" class="ghost">그림으로 저장</button>
+        <button class="ghost" data-close="cardBox">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="pcRight" class="pcside">
+    <div class="pcbox">
+      <h3>층별 상황</h3>
+      <div class="sub floors">
+        B1 넓은 칸<br>B2 후진 주차 연습<br>B3 기둥 옆 칸<br>B4 선 넘은 차·주차 빌런<br>B5 이중주차 밀기<br>B6 경차 칸·지나가는 주민<br>B7 평행주차<br>B8~ 점점 좁아져요
+      </div>
+    </div>
+  </aside>
+</div>
+<script src="ads.js"></script>
+<script src="card.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
