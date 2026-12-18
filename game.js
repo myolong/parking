@@ -16,6 +16,7 @@
   const START_TIME = 45, MAX_SCRAPE = 5;
   // 주차 성공 시 더해 주는 시간: 다음 층이 지하 3층 이상이면 10초 더
   const addTime = nextFloor => nextFloor >= 3 ? 25 : 15;
+  const MIN_FLOOR_TIME = 35; // 새 층을 시작할 때 최소 보장 시간
   const HOLD = 1.0;                    // 칸 안에서 멈춰 있어야 하는 시간
   const ANG_OK = 8 * Math.PI / 180;
   const SW = 2.5, DEPTH = 5.2, PGAP = 0.8; // 칸 폭, 칸 깊이, 기둥 자리
@@ -277,6 +278,7 @@
   }
   function startFloor(n) {
     buildFloor(n);
+    if (n > 1) G.time = Math.max(G.time, MIN_FLOOR_TIME);
     G.floor = n; G.floorScrapes = 0; G.floorTime = 0; G.hold = 0;
     P.x = 0; P.y = 2.2; P.a = -Math.PI / 2; P.v = 0; P.steer = 0; wheelVal = 0;
     camY = P.y - 4;
